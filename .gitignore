@@ -1,0 +1,19 @@
+# Local builds and packages
+*.app/
+dist/
+build/
+.build/
+*.zip
+*.sha256
+
+# Local tools and credentials
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.codex/
+auth.json
+*.key
+*.pem

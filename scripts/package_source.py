@@ -11,7 +11,7 @@ root_names = ['README.md', 'README.en.md', 'LICENSE', 'NOTICE.md', 'Astryx-LICEN
               'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md', 'VERSION', 'build.command',
               '.gitignore', '.gitattributes', '.editorconfig']
 paths = [root / name for name in root_names]
-for folder in ['Source', 'docs', 'scripts', '.github']:
+for folder in ['Source', 'Resources', 'docs', 'scripts', '.github']:
     paths.extend((root / folder).rglob('*'))
 files = []
 for path in sorted(set(paths)):

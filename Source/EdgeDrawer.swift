@@ -11,6 +11,30 @@ struct WindowBehavior {
     mutating func prepareManualCollapse() { pinned = false }
 }
 
+// Track menus by identity: submenus may begin/end independently of their parent.
+struct MenuTrackingState {
+    private var menus = Set<ObjectIdentifier>()
+    var active: Bool { !menus.isEmpty }
+    mutating func begin(_ menu: AnyObject) { menus.insert(ObjectIdentifier(menu)) }
+    mutating func end(_ menu: AnyObject) { menus.remove(ObjectIdentifier(menu)) }
+}
+func testMenuTracking() {
+    var tracking = MenuTrackingState()
+    let parent = NSObject(), submenu = NSObject(), other = NSObject()
+    precondition(!tracking.active)
+    tracking.begin(parent); tracking.begin(parent)
+    tracking.begin(submenu); tracking.end(parent)
+    precondition(tracking.active)
+    tracking.end(other)
+    precondition(tracking.active)
+    tracking.end(submenu)
+    precondition(!tracking.active)
+    tracking.begin(parent); tracking.begin(submenu); tracking.end(submenu)
+    precondition(tracking.active)
+    tracking.end(parent)
+    precondition(!tracking.active)
+}
+
 enum DockEdge: String, CaseIterable { case left, right, top }
 
 struct DragCoordinates {
@@ -164,8 +188,12 @@ private final class HandleDragView: NSView {
         super.init(frame: rect)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
-        setAccessibilityLabel("Codex 额度展示条，可拖动到顶部、左侧或右侧")
-        setAccessibilityHelp("拖动调整停靠位置，悬停展开")
+        setAccessibilityLabel(L("Pipit展示条，可拖动到顶部、左侧或右侧"))
+        setAccessibilityHelp(L("拖动调整停靠位置，悬停展开"))
+    }
+    func refreshLocalization() {
+        setAccessibilityLabel(L("Pipit展示条，可拖动到顶部、左侧或右侧"))
+        setAccessibilityHelp(L("拖动调整停靠位置，悬停展开"))
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     override func mouseDown(with event: NSEvent) {
@@ -186,7 +214,7 @@ private final class HandleDragView: NSView {
     override func accessibilityPerformPress() -> Bool { open(); return true }
     override func rightMouseDown(with event: NSEvent) {
         let menu = NSMenu()
-        for (title, edge) in [("停靠到顶部", DockEdge.top), ("停靠到左侧", .left), ("停靠到右侧", .right)] {
+        for (title, edge) in [(L("停靠到顶部"), DockEdge.top), (L("停靠到左侧"), .left), (L("停靠到右侧"), .right)] {
             let item = menu.addItem(withTitle: title, action: #selector(selectDock(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = edge.rawValue
@@ -204,10 +232,11 @@ private struct HandleDragSurface: NSViewRepresentable {
     let open: () -> Void
     let dock: (DockEdge) -> Void
     func makeNSView(context: Context) -> HandleDragView { HandleDragView(frame: .zero) }
-    func updateNSView(_ view: HandleDragView, context: Context) { view.begin = begin; view.finish = finish; view.open = open; view.dock = dock }
+    func updateNSView(_ view: HandleDragView, context: Context) { view.begin = begin; view.finish = finish; view.open = open; view.dock = dock; view.refreshLocalization() }
 }
 private final class HandlePresentation: ObservableObject { @Published var edge: DockEdge = .right }
 private struct EdgeHandle: View {
+    @ObservedObject private var localization = AppLocalization.shared
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var presentation: HandlePresentation
@@ -239,6 +268,8 @@ final class EdgeDrawerController: NSObject, NSWindowDelegate {
     private let presentation = HandlePresentation()
     private var ticker: Timer?
     private var screenObserver: NSObjectProtocol?
+    private var menuObservers: [NSObjectProtocol] = []
+    private var menuTracking = MenuTrackingState()
     private var screenID: NSNumber?
     private var relativeAnchor: NSPoint?
     private var floatingCenter: NSPoint?
@@ -274,7 +305,7 @@ final class EdgeDrawerController: NSObject, NSWindowDelegate {
         behavior.docked = defaults.object(forKey: "drawerIsDocked") as? Bool ?? true
         edge = DockEdge(rawValue: defaults.string(forKey: "drawerDockEdge") ?? "") ?? ((defaults.object(forKey: "drawerHandleOnRight") as? Bool ?? true) ? .right : .left)
         presentation.edge = edge
-        handle.title = "Codex 额度展示条"
+        handle.title = L("Pipit展示条")
         handle.isReleasedWhenClosed = false
         handle.level = .floating
         handle.isOpaque = false
@@ -308,10 +339,31 @@ final class EdgeDrawerController: NSObject, NSWindowDelegate {
             if !atEdge { rememberFloating(old.drawer, screen: screen) }
         }
         reposition()
+        menuObservers = [
+            NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] note in
+                guard let self, let menu = note.object as? NSMenu else { return }
+                self.menuTracking.begin(menu)
+                self.lastInside = Date()
+            },
+            NotificationCenter.default.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] note in
+                guard let self, let menu = note.object as? NSMenu else { return }
+                self.menuTracking.end(menu)
+                self.lastInside = Date()
+                self.keepOpenUntil = Date().addingTimeInterval(0.7)
+            }
+        ]
         screenObserver = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in self?.reposition() }
         let timer = Timer(timeInterval: 0.03, repeats: true) { [weak self] _ in self?.checkPointer() }
         RunLoop.main.add(timer, forMode: .common)
         ticker = timer
+    }
+    func refreshLocalization() {
+        handle.title = L("Pipit展示条")
+        func update(_ view: NSView) {
+            (view as? HandleDragView)?.refreshLocalization()
+            view.subviews.forEach(update)
+        }
+        if let content = handle.contentView { update(content) }
     }
     private var targetScreen: NSScreen? {
         NSScreen.screens.first(where: { $0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber == screenID }) ?? NSScreen.main ?? NSScreen.screens.first
@@ -611,7 +663,7 @@ final class EdgeDrawerController: NSObject, NSWindowDelegate {
             if manual { expanded = false; window.orderOut(nil) }
             return
         }
-        guard enabled, expanded, !isDragging, window.attachedSheet == nil, NSApp.modalWindow == nil, manual || behavior.automaticallyHides else { return }
+        guard enabled, expanded, !isDragging, window.attachedSheet == nil, NSApp.modalWindow == nil, manual || (behavior.automaticallyHides && !menuTracking.active) else { return }
         if manual && pinned { behavior.prepareManualCollapse(); publishBehavior() }
         expanded = false
         waitForPointerExit = manual
@@ -643,7 +695,7 @@ final class EdgeDrawerController: NSObject, NSWindowDelegate {
             } else { hoverBegan = nil }
             return
         }
-        if window.attachedSheet != nil || NSApp.modalWindow != nil || inHandle || drawerFrame.insetBy(dx: -14, dy: -10).contains(point) { lastInside = Date(); return }
+        if menuTracking.active || window.attachedSheet != nil || NSApp.modalWindow != nil || inHandle || drawerFrame.insetBy(dx: -14, dy: -10).contains(point) { lastInside = Date(); return }
         if Date() > keepOpenUntil && Date().timeIntervalSince(lastInside) >= 0.45 { collapse() }
     }
     func windowShouldClose(_ sender: NSWindow) -> Bool {
@@ -653,5 +705,6 @@ final class EdgeDrawerController: NSObject, NSWindowDelegate {
     deinit {
         ticker?.invalidate()
         if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        menuObservers.forEach { NotificationCenter.default.removeObserver($0) }
     }
 }

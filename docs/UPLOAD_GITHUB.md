@@ -2,6 +2,46 @@
 
 项目已经包含 README、MIT 许可证、第三方许可、问题/PR 模板、贡献与安全说明、版本号和 GitHub Actions。下面的操作由你在自己的 GitHub 账户完成。
 
+## 本次 v1.13.4：更新已有仓库
+
+已经创建过 `codex-quota-macos` 的用户，直接更新原仓库，无需重新创建仓库、初始化 Git 或覆盖旧版本标签。应用显示名称为 Pipit，不要求仓库也更名。
+
+### 网页上传方式（沿用首次上传方式）
+
+1. 解压最新纯源码 `CodexQuota.zip`。
+2. 打开自己的现有仓库，选择 **Add file → Upload files**。
+3. 在 Finder 打开解压后的 `CodexQuota`，按 **Command + Shift + .** 显示隐藏文件，上传里面全部文件和目录。根目录应直接出现 `Source/`、`Resources/`、`docs/`、`.github/`、`README.md` 等，不要再套一层 `CodexQuota/`。
+4. 特别确认上传 `.github/`、`.gitignore`、`.gitattributes`、`.editorconfig`。如果第一次漏掉它们，这次会作为新增文件补齐；同路径的现有文件会更新。
+5. 提交说明可填 `Release Pipit v1.13.4`。如果提交到了新分支，先创建并合并 PR，再发布该版本。
+6. 在 **Actions → macOS build** 中检查结果。源码上传完成后才会真正运行远程构建。
+7. 在 **Releases → Draft a new release** 创建新标签 `v1.13.4`，目标选择包含最新源码的 `main`，标题可填 `Pipit v1.13.4`。复制 `docs/RELEASE_NOTES.md` 内容，添加 `dist/` 中的两个应用 ZIP 和各自 `.sha256`，检查后发布。
+
+本地源码目录还包含生成的 `.app` 和 `dist/`，网页上传不会应用本地 `.gitignore`：请使用纯源码 ZIP 解压后的内容。安装包上传至 Releases，不放进源码仓库。
+
+网页上传不会自动删除远程独有的旧文件。若后续版本删除或改名了源码文件，需同步删除远程旧路径，或改用 Git 同步。本次核对的旧仓库没有需要额外删除的独有文件。
+
+本地已完成 Apple Silicon 运行检查、自测及两个架构的构建/签名/校验；Intel 尚未实机验证，应用未经过 Apple 公证。首次公开下载建议勾选 **This is a pre-release**，收集其他电脑的使用反馈。
+
+### 已有本地 Git 克隆的方式
+
+在已经连接原仓库的克隆目录中，先拉取远程更新，再将最新版纯源码按相同路径覆盖；检查并删除已废弃的旧路径，然后提交、推送：
+
+```sh
+git pull --ff-only
+# 将最新源码内容同步到此克隆目录；保留 .git，不复制 .app、dist/ 或 ZIP。
+git status --short
+git add -A
+git diff --cached --stat
+git commit -m "Release Pipit v1.13.4"
+git push origin main
+git tag v1.13.4
+git push origin v1.13.4
+```
+
+不要直接在未与原仓库连接的交付目录重跑首次 `git init` 流程，也不要使用强制推送。标签推送后，本项目工作流会创建 Release 草稿；检查后再发布。已存在的版本标签不要覆盖，未来版本使用新版本号。
+
+以下章节保留首次建仓说明，更新现有仓库时可跳过。
+
 ## 1 创建空仓库
 
 登录 GitHub，点击右上角 **+ → New repository**。
@@ -62,7 +102,7 @@ HTTPS push 需要已配置的 GitHub 身份验证，不能使用普通账户密�
 
 1. 本机执行 `zsh build.command`，在 `dist/` 取得本机架构安装包与 `.sha256`。
 2. 如需 Intel 包，执行 `CODEX_QUOTA_ARCH=x86_64 zsh build.command`，或使用 Actions 的对应架构产物。
-3. 在仓库 **Releases → Draft a new release** 创建 `v1.11.1` 标签。
+3. 在仓库 **Releases → Draft a new release** 创建 `v1.13.4` 标签。
 4. 复制 `docs/RELEASE_NOTES.md` 的说明，上传应用 ZIP 和对应 `.sha256`，不要上传带本机账户信息的截图。
 5. 检查后点击 **Publish release**。应用安装包放 Releases，源码留在仓库。
 
@@ -71,8 +111,8 @@ HTTPS push 需要已配置的 GitHub 身份验证，不能使用普通账户密�
 如果源码已通过 Git 上传，可以运行：
 
 ```sh
-git tag v1.11.1
-git push origin v1.11.1
+git tag v1.13.4
+git push origin v1.13.4
 ```
 
 标签必须等于 `v` 加 `VERSION` 文件内容。**推送标签会启动构建，并自动创建含两个架构附件的 Release 草稿**；检查并验证后再从 Releases 手动发布。

@@ -1,19 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="610" viewBox="0 0 440 610">
-<title>Codex Quota 界面示意，全部为演示数据</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="556" viewBox="0 0 440 556">
+<title>Pipit 界面示意，全部为演示数据</title>
 <desc>两张额度卡片分别显示75%和60%，下方有官方重置按钮。顶部横条和侧边竖条表示可选停靠方向。</desc>
 <defs><style>text{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC',sans-serif;fill:#191919}.muted{fill:#666}.small{font-size:12px}.label{font-size:14px;font-weight:500}</style></defs>
-<rect width="440" height="610" rx="22" fill="#edf1f7"/>
+<rect width="440" height="556" rx="22" fill="#edf1f7"/>
 <text x="22" y="28" class="small muted">界面示意 · 演示数据</text>
 <rect x="174" y="40" width="92" height="9" rx="4.5" fill="#3477d5"/>
-<rect x="22" y="60" width="396" height="520" rx="18" fill="#f3f3f3" stroke="#d7d7d7"/>
+<rect x="22" y="60" width="396" height="468" rx="18" fill="#f3f3f3" stroke="#d7d7d7"/>
 <circle cx="40" cy="78" r="5" fill="#ff6058"/><circle cx="58" cy="78" r="5" fill="#ffbd2e"/><circle cx="76" cy="78" r="5" fill="#c9c9c9"/>
-<text x="220" y="83" text-anchor="middle" class="small muted">Codex 额度</text>
-<rect x="42" y="108" width="38" height="38" rx="12" fill="#dfe8f6"/>
-<path d="M49 128h5l3-11 4 23 4-27 4 19 3-4h2" fill="none" stroke="#1b1b1b" stroke-width="2"/>
-<text x="91" y="124" font-size="22" font-weight="600">Codex</text><text x="91" y="144" class="small muted">d***@example.com</text>
+<text x="220" y="83" text-anchor="middle" class="small muted">Pipit</text>
+<rect x="42" y="108" width="38" height="38" rx="9" fill="#f5f7fb" stroke="#d5deec" stroke-width="0.5"/>
+<path d="M61 116.5 A10.5 10.5 0 1 0 71.5 127" fill="none" stroke="#29364d" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M61 119.3 A7.7 7.7 0 0 0 59.4 134.5" fill="none" stroke="#95aed0" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M57.6 124.7 L60.1 127 L57.6 129.3 M62.1 129.3 H65" fill="none" stroke="#29364d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="91" y="124" font-size="22" font-weight="600">Pipit</text><text x="91" y="144" class="small muted">d***@example.com</text>
 <rect x="283" y="115" width="62" height="25" rx="12" fill="#dfe8f6"/><text x="314" y="132" text-anchor="middle" class="small">TEAM</text>
 <rect x="360" y="111" width="36" height="36" rx="12" fill="#e6e6e6"/><path d="M374 120h8l-2 5v4l3 3h-12l3-3v-4zM377 132v7" fill="none" stroke="#222" stroke-width="1.6"/>
-<circle cx="46" cy="172" r="3" fill="#3477d5"/><text x="56" y="177" class="small muted">官方状态：可使用</text><text x="393" y="177" text-anchor="end" class="small muted">刚刚同步</text>
+<circle cx="46" cy="172" r="3" fill="#3477d5"/><text x="56" y="177" class="small muted">官方状态：可使用</text><text x="365" y="177" text-anchor="end" class="small muted">刚刚同步</text>
 <rect x="42" y="195" width="171" height="168" rx="18" fill="white" stroke="#e3e3e3"/>
 <rect x="225" y="195" width="171" height="168" rx="18" fill="white" stroke="#e3e3e3"/>
 <text x="60" y="223" class="label muted">5 小时额度</text><text x="243" y="223" class="label muted">每周额度</text>
@@ -27,6 +29,6 @@
 <text x="42" y="419" class="label">官方额度重置</text><rect x="324" y="400" width="72" height="26" rx="13" fill="#dfe8f6"/><text x="360" y="417" text-anchor="middle" class="small">1 次可用</text>
 <text x="42" y="449" class="small muted">恢复每周及 5 小时额度，确认后使用一次机会。</text>
 <rect x="42" y="467" width="354" height="39" rx="12" fill="#3477d5"/><text x="219" y="492" text-anchor="middle" style="fill:white;font-size:15px;font-weight:600">重置额度 ↗</text>
-<text x="42" y="550" class="small muted">额度 30 秒同步 · 切号自动更新</text><rect x="324" y="526" width="72" height="36" rx="12" fill="#e6e6e6"/><text x="360" y="549" text-anchor="middle" class="label">↻ 刷新</text>
+<text x="386" y="178" text-anchor="middle" class="muted" style="font-size:17px">↻</text>
 <rect x="421" y="260" width="8" height="86" rx="4" fill="#3477d5"/>
 </svg>

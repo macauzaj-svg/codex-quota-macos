@@ -24,7 +24,7 @@ struct CodexAccountResponse: Decodable, Equatable {
         return "\(owner)|workspace:\(workspace)|plan:\(plan)"
     }
     var subtitle: String {
-        guard let email = account?.email, let at = email.firstIndex(of: "@") else { return "当前 Codex 账户" }
+        guard let email = account?.email, let at = email.firstIndex(of: "@") else { return L("当前 Codex 账户") }
         return String(email.prefix(1)) + "***" + email[at...]
     }
 }
@@ -52,9 +52,9 @@ enum AccountReadFailure: LocalizedError {
     case unverifiedQuota(QuotaSnapshot)
     var errorDescription: String? {
         switch self {
-        case .signedOut: return "Codex 未返回有效登录会话，请在 Codex 中确认登录状态。"
-        case .unavailable: return "账户信息暂时读取失败，正在重试；这不表示额度耗尽或已经退出登录。"
-        case .unverifiedQuota: return "额度已读取，但账户身份暂未确认；正在核对重置所需的用户与工作区。"
+        case .signedOut: return L("Codex 未返回有效登录会话，请在 Codex 中确认登录状态。")
+        case .unavailable: return L("账户信息暂时读取失败，正在重试；这不表示额度耗尽或已经退出登录。")
+        case .unverifiedQuota: return L("额度已读取，但账户身份暂未确认；正在核对重置所需的用户与工作区。")
         }
     }
 }

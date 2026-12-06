@@ -1,4 +1,4 @@
-# Codex Quota for macOS
+# Pipit for macOS
 
 [English](README.en.md) · [使用说明](docs/USAGE.md) · [上传 GitHub](docs/UPLOAD_GITHUB.md) · [贡献指南](CONTRIBUTING.md)
 
@@ -10,9 +10,15 @@
 
 ![界面示意，全部为演示数据](docs/preview.svg)
 
+Pipit（鹨）是一款安静陪伴在菜单栏的小工具，当前专注 Codex 账户额度。
+
 ## 功能
 
+- 支持简体中文 / English / 跟随系统，即时切换并保存选择。
+- A1 Pearl 珍珠白底、深蓝终端与双周期弧线图标，适配 Finder、通知与窗口标识。
+- 可选低额度通知：短窗口与每周额度剩余 ≤20%、≤10% 时分级提醒，按账户及额度周期去重，重启后不重复轰炸。
 - 显示 Codex 短窗口、每周剩余额度及恢复倒计时。
+- 后台同步保持按钮和已核对数据显示稳定；手动刷新和重置时才显示操作进度。
 - 额度与重置次数每 30 秒同步；每约 5 秒用新会话核对账户，本地登录文件变化每秒检测。
 - 切换账户后撤下旧数据并重新读取，显示脱敏账户标识和当前套餐。
 - 支持顶部、左侧、右侧停靠，悬停展开、移出收起。
@@ -28,9 +34,9 @@
 
 1. 在本机安装并登录 Codex CLI，或安装包含该 CLI 的 Codex / ChatGPT 桌面应用。
 2. 在本仓库 **Releases** 下载匹配芯片的应用包：
-   - Apple Silicon：`CodexQuota-macOS-arm64.zip`
-   - Intel：`CodexQuota-macOS-x86_64.zip`
-3. 解压并运行 `Codex 额度.app`，也可以将其拖入“应用程序”。
+   - Apple Silicon：`Pipit-macOS-arm64.zip`
+   - Intel：`Pipit-macOS-x86_64.zip`
+3. 解压并运行 `Pipit.app`，也可以将其拖入“应用程序”。
 
 应用采用 ad-hoc 签名，未经过 Apple 公证。若系统阻止打开，请在核实来源后按 macOS 提示处理，或使用以下源码构建方式。仓库尚未发布 Release 时，也请从源码构建。
 
@@ -46,13 +52,13 @@ xcode-select --install
 
 ```sh
 zsh build.command
-"Codex 额度.app/Contents/MacOS/CodexQuota" --self-test
-open "Codex 额度.app"
+"Pipit.app/Contents/MacOS/CodexQuota" --self-test
+open "Pipit.app"
 ```
 
 默认使用仓库内的主题快照，不需要 Astryx、Node.js 或 npm。构建输出如下：
 
-- 项目根目录：本机架构的 `Codex 额度.app`。
+- 项目根目录：本机架构的 `Pipit.app`。
 - `dist/`：应用安装 ZIP 与 SHA-256 校验文件。
 - 项目上一级目录：可上传 GitHub 的纯源码 `CodexQuota.zip`。
 
@@ -66,6 +72,8 @@ CODEX_QUOTA_ARCH=x86_64 zsh build.command
 
 ## 日常使用
 
+手动刷新位于上方同步时间旁的圆形箭头；悬停可查看自动同步说明。底部以重置区域结束。
+
 | 操作 | 行为 |
 | --- | --- |
 | 悬停边缘展示条 | 展开额度面板，移出后收起 |
@@ -76,6 +84,25 @@ CODEX_QUOTA_ARCH=x86_64 zsh build.command
 | 关闭小窗 | 仍在菜单栏运行，可从“显示额度小窗”重新打开 |
 
 `TEAM` 等标签是接口返回的套餐类型，不是团队共享余额标识。百分比是官方窗口额度的剩余比例，不是精确 token 数，也不是 API 账户的现金余额。
+
+## 语言切换
+
+菜单栏 **PP → 语言** 或点击或右键小窗左上角图标 → **语言**，选择 **跟随系统 / 简体中文 / English**。切换即时生效并在重启后保留；首次默认跟随系统，未支持的系统语言回退为英语。
+
+窗口、菜单、确认框、倒计时及后续通知均使用所选语言。Codex 返回的账户、工作区和接口原始错误保留原文。切换语言不会消耗重置券、清空提醒去重状态或改变窗口位置。
+
+## 低额度提醒
+
+也可以点击或右键小窗左上角的应用图标，直接开启/关闭提醒、发送测试或打开通知设置。
+
+点击菜单栏 **PP → 低额度提醒 → 开启提醒（20% / 10%）**，首次开启时允许 macOS 通知。默认关闭，后台启动不会主动弹授权框。可以发送测试提醒，也可以在同一菜单关闭。
+
+- 只根据本次成功核对的当前账户额度提醒，不使用过期或身份待确认的数据。
+- 两个额度窗口分别在 ≤20% 和 ≤10% 提醒；首次查询已低于 10% 时只发一次更紧急的提醒。一次同步的多个提醒合并为一条通知。
+- 本地保存去重状态，切号不会沿用其他账户的状态。官方恢复周期变化或余量回升到 25% 以上后重新布防。
+- 点击通知打开额度小窗。提醒不自动重置额度，不消费重置机会。
+- 通知不包含邮箱或工作区名称；通知去重记录仅包含账户/工作区哈希、窗口周期及已提醒阈值。
+- 通知是否显示横幅、声音受 macOS 通知设置和专注模式控制。检测频率仍为 30 秒，应用退出或 Mac 休眠时不检查额度。
 
 ## 账户与重置
 
@@ -100,10 +127,10 @@ CODEX_QUOTA_ARCH=x86_64 zsh build.command
 ```sh
 # 指定 CLI 或自定义 Codex 登录目录
 CODEX_WIDGET_CLI=/absolute/path/to/codex CODEX_HOME=/absolute/path/to/codex-home \
-  "Codex 额度.app/Contents/MacOS/CodexQuota"
+  "Pipit.app/Contents/MacOS/CodexQuota"
 
 # 只读检查当前账户及额度，输出不包含邮箱或账户 ID
-"Codex 额度.app/Contents/MacOS/CodexQuota" --check
+"Pipit.app/Contents/MacOS/CodexQuota" --check
 ```
 
 维护者需要更新 Astryx 主题变量时，显式执行：
@@ -117,7 +144,8 @@ ASTRYX_REFERENCE=/absolute/path/to/astryx CODEX_QUOTA_SYNC_THEME=1 zsh build.com
 ```text
 Source/                 SwiftUI、账户校验、窗口与停靠逻辑
 Source/sync_theme.py     可选 Astryx 主题变量提取
-scripts/                源码打包工具
+Resources/              应用图标 PNG 与 ICNS
+scripts/                原创图标生成与源码打包工具
 docs/                   使用、上传与发布说明
 .github/                问题模板、PR 模板和构建工作流
 build.command           构建、签名与打包
@@ -128,7 +156,7 @@ VERSION                 应用版本号
 
 GitHub Actions 在 macOS 上构建两种架构，并在与运行器匹配的架构执行离线自测；CI 不登录真实账户，也不消费重置券。
 
-推送与 `VERSION` 一致的 `v` 标签，例如 `v1.11.1`，会构建两个安装包并创建 **Release 草稿**。维护者检查后再手动发布。工作流上传到 GitHub 后才会实际运行。
+推送与 `VERSION` 一致的 `v` 标签，例如 `v1.13.4`，会构建两个安装包并创建 **Release 草稿**。维护者检查后再手动发布。工作流上传到 GitHub 后才会实际运行。
 
 详细步骤见 [上传与发布指南](docs/UPLOAD_GITHUB.md)。功能变更见 [CHANGELOG](CHANGELOG.md)。
 

@@ -10,8 +10,14 @@
 
 ```sh
 zsh build.command
-"Codex 额度.app/Contents/MacOS/CodexQuota" --self-test
+"Pipit.app/Contents/MacOS/CodexQuota" --self-test
 ```
+
+`--self-test` 包含静默轮询、手动刷新合并、已确认重置排队与重复操作防护；执行前仍复用账户与工作区验证。
+
+`--self-test` 包含翻译目录完整性、格式参数安全、语言回退及已格式化提示的切换验证，不修改用户语言偏好。
+
+`--self-test` 包含通知阈值、双窗口合并、周期恢复、跨重启去重与账户隔离测试；不请求通知权限、不发送通知。
 
 `--self-test` 使用模拟账户和隐藏的原生窗口对象，不调用真实重置接口。`--check` 是真实只读账户查询，不应在 CI 中运行。
 
