@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import Foundation
+import Darwin
 
 struct QuotaWindow: Decodable {
     let usedPercent: Double
@@ -82,6 +83,11 @@ final class CodexConnection {
         p.arguments = ["app-server", "--stdio"]
         p.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
         p.standardInput = stdinPipe; p.standardOutput = stdoutPipe; p.standardError = FileHandle.nullDevice
+        // A CLI restart can close stdin between requests. Keep EPIPE throwable
+        // instead of allowing SIGPIPE to terminate the entire menu-bar app.
+        guard fcntl(stdinPipe.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1) != -1 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
         input = stdinPipe.fileHandleForWriting; output = stdoutPipe.fileHandleForReading
         let out = stdoutPipe.fileHandleForReading
         out.readabilityHandler = { [weak self] handle in
