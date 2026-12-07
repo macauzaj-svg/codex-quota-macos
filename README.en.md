@@ -32,6 +32,7 @@ Builds are ad-hoc signed and not Apple-notarized. Verify the source before follo
 xcode-select --install  # only if Command Line Tools are missing
 zsh build.command
 "Pipit.app/Contents/MacOS/CodexQuota" --self-test
+python3 scripts/test_connection.py
 open "Pipit.app"
 ```
 

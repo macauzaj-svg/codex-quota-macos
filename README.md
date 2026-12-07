@@ -53,6 +53,7 @@ xcode-select --install
 ```sh
 zsh build.command
 "Pipit.app/Contents/MacOS/CodexQuota" --self-test
+python3 scripts/test_connection.py
 open "Pipit.app"
 ```
 
@@ -156,7 +157,7 @@ VERSION                 应用版本号
 
 GitHub Actions 在 macOS 上构建两种架构，并在与运行器匹配的架构执行离线自测；CI 不登录真实账户，也不消费重置券。
 
-推送与 `VERSION` 一致的 `v` 标签，例如 `v1.13.4`，会构建两个安装包并创建 **Release 草稿**。维护者检查后再手动发布。工作流上传到 GitHub 后才会实际运行。
+推送与 `VERSION` 一致的 `v` 标签，例如 `v1.13.5`，会构建两个安装包并创建 **Release 草稿**。维护者检查后再手动发布。工作流上传到 GitHub 后才会实际运行。
 
 详细步骤见 [上传与发布指南](docs/UPLOAD_GITHUB.md)。功能变更见 [CHANGELOG](CHANGELOG.md)。
 
